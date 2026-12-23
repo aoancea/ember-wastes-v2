@@ -1,6 +1,6 @@
 # Ember Wastes 2
 
-A single-player 3D fantasy action RPG that runs in your browser, written in TypeScript with [Three.js](https://threejs.org).
+A single-player 3D fantasy action RPG for Windows and the browser, written in TypeScript with [Three.js](https://threejs.org).
 You play one fully explorable starting zone, the **Ember Wastes**: a red-rock desert on the east coast of a continent,
 home to the orc clans and a sea-faring troll tribe.
 
@@ -25,7 +25,7 @@ quests, items, classes and combat rules are the same. The engine, art, effects a
 | | [Ember Wastes](https://github.com/aoancea/ember-wastes) | Ember Wastes 2 |
 |---|---|---|
 | Built with | Python, Ursina | TypeScript, Three.js, Vite |
-| Runs in | a Windows window | the browser |
+| Runs in | a Windows window | its own Windows window, or the browser |
 | Ground, rocks, plants | flat-shaded, generated | photo-scanned textures and models |
 | Characters | blocky rigs | smooth sculpted bodies with full animation and visible gear |
 | Light | basic shading and fog | sun shadows, ambient occlusion, light shafts, bloom, lit campfires |
@@ -33,14 +33,17 @@ quests, items, classes and combat rules are the same. The engine, art, effects a
 | Interface | simple panels | new HUD, 3D-rendered item icons and portraits, relief map |
 | Quests, items, classes, balance data | `data/*.json` | the same files |
 
-## Download and play (Windows)
+## Download and play (Windows, nothing to install)
 
-1. Install [Node.js](https://nodejs.org) (version 22.18 or newer), if you don't have it.
-2. On this page choose **Code → Download ZIP**, then right-click the zip and choose **Extract All**.
-3. Open the extracted folder and double-click **`Play.bat`**.
+1. Download **`EmberWastes2-v…-windows-x64.zip`** from the
+   [latest release](https://github.com/aoancea/ember-wastes-v2/releases/latest).
+2. Right-click the zip and choose **Extract All**.
+3. Open the extracted `EmberWastes2` folder and double-click **`EmberWastes2.exe`**.
 
-The first start downloads the libraries and builds the game, which can take a minute or more. After that it opens straight away at
-`http://localhost:5180`. Keep the black window open while you play and close it to stop.
+The game isn't code-signed, so Windows may show *"Windows protected your PC"*. Click **More info → Run anyway**.
+For full screen, use **Settings → Full screen**, `F11` or `Alt+Enter`. The game remembers your choice.
+
+To run it in your browser from source instead, see [Setup](#setup) below.
 
 ## Features
 
@@ -63,6 +66,8 @@ The first start downloads the libraries and builds the game, which can take a mi
 
 ## Requirements
 
+The Windows download needs only Windows 10 or 11 (64-bit). To run from source:
+
 - [Node.js](https://nodejs.org) **22.18 or newer** (developed with 26)
 - A current browser with WebGL 2 and hardware acceleration (tested in Chrome on Windows 11)
 - A dedicated graphics card is recommended. There are four quality levels for slower machines.
@@ -84,6 +89,7 @@ npm install --legacy-peer-deps
 | `npm run dev` | development server with live reload at `http://localhost:5173` |
 | `npm run build`, then `node serve.mjs` | build and play the optimized version at `http://localhost:5180` (works on any system) |
 | `npm run typecheck` | check the types |
+| `npm run package:win` | build the Windows download, see [below](#building-the-windows-package) |
 
 Add `?q=low`, `medium`, `high` or `ultra` to the address to override the graphics quality. After pulling new code, run
 `npm run build` so that `Play.bat` uses it.
@@ -108,6 +114,7 @@ Add `?q=low`, `medium`, `high` or `ultra` to the address to override the graphic
 | `F` | interact with the nearest NPC, corpse or quest object; again to take all loot |
 | `B` / `C` / `L` / `M` | bags / character / quest log / world map |
 | `F5` | quick save |
+| `Alt+Enter` | full screen on/off, also in **Settings** (`F11` works too) |
 | `Esc` | close the windows, clear the target, or open the pause menu |
 
 ## Getting started
@@ -131,7 +138,8 @@ which mark incoming boss attacks. Grey-named enemies give no XP.
 - The game saves by itself every 90 seconds, when you return to the main menu and when you close the page. `F5` or
   **Esc → Save Game** saves right away.
 - **Continue** on the main menu loads the most recent save; **Load Game** lists all of them.
-- Saves and settings are kept in your browser's storage for `localhost:5180`. Clearing that site's data deletes them, and
+- The Windows download keeps saves and settings in `%APPDATA%\Ember Wastes 2`.
+- In the browser they are kept in its storage for `localhost:5180`. Clearing that site's data deletes them, and
   another browser won't see them. Saves from the original game can't be imported.
 
 ## Editing the game data
@@ -163,6 +171,24 @@ The finished assets are in `public/`, so you only need this to change them.
 | `npm run assets:terrain` | bake the terrain |
 | `node tools/bake-mine.ts` | bake the Hollowfang Mine |
 | `npm run assets:fetch`, then `npm run assets:pack` | download the Poly Haven sources (about 400 MB) and pack textures and models |
+
+## Building the Windows package
+
+This makes the zip with `EmberWastes2.exe` that players download. You need Windows, the [Setup](#setup) steps done and an
+internet connection.
+
+1. Raise the version, for example `npm version 2.2.0 --no-git-tag-version`. It ends up in the file name and in the exe.
+2. Run `npm run package:win`. The first run also downloads [Electron](https://www.electronjs.org), which is over 100 MB.
+3. Test the result by running `release/EmberWastes2/EmberWastes2.exe`.
+4. The file to share is **`release/EmberWastes2-v<version>-windows-x64.zip`**.
+
+To publish it, commit and push first, then on GitHub open **Releases → Draft a new release**, create the tag `v<version>`, attach
+the zip and choose **Publish release**. The download link at the top of this page always leads to the latest release.
+
+How it works: `tools/package-win.mjs` builds the game with Vite, adds the window code from `desktop/`, and packs both with
+Electron, which contains its own browser engine. That's why players don't need anything installed, and why the zip is about 195 MB.
+The Electron version is set at the top of that script, and the icon is drawn from `desktop/icon.svg`. The `release/` folder is
+emptied on every run and isn't committed.
 
 ## Testing
 
@@ -197,6 +223,7 @@ src/dev.ts         test hooks, loaded only with ?dev in the address
 data/              editable JSON content
 public/            packed textures, models, baked world and sounds
 tools/             asset pipeline, tests and media scripts
+desktop/           window, full screen and icon of the Windows download
 serve.mjs          small local web server used by Play.bat
 ```
 
@@ -220,6 +247,6 @@ serve.mjs          small local web server used by Play.bat
 
 Textures and scanned rocks, plants and props come from [Poly Haven](https://polyhaven.com) (CC0). Characters, creatures,
 buildings, terrain, icons and sounds are generated by code. Fonts: Cinzel and Alegreya Sans (SIL Open Font License). Built with
-three.js, postprocessing, n8ao and Vite. All names, characters, places and quests are original.
+three.js, postprocessing, n8ao, Vite and, for the Windows download, Electron. All names, characters, places and quests are original.
 
 The code is licensed under the [Apache License 2.0](LICENSE).
