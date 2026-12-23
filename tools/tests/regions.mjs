@@ -1,0 +1,1 @@
+export default async ({ p, shot, E }) => { const fs = await import('node:fs'); for (const [n, ...a] of [...JSON.parse(fs.readFileSync('shots/a.json')).slice(0, 8), ['night', -20, -100, 5, -10, -70, 2, 23.2], ['gate2', 0, 285, 4, 0, 330, 9, 10]]) { await E(a => shot(...a), a); await shot('r_' + n); console.log(n); } };

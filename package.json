@@ -1,0 +1,39 @@
+{
+  "name": "ember-wastes-v2",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "A 3D fantasy action RPG that runs in the browser",
+  "license": "Apache-2.0",
+  "repository": "github:aoancea/ember-wastes-v2",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview --port 4173",
+    "assets:fetch": "node tools/fetch-assets.mjs",
+    "assets:pack": "node tools/pack-textures.mjs && node tools/pack-models.mjs",
+    "assets:terrain": "node tools/bake-terrain.ts",
+    "assets:sculpt": "node tools/sculpt/bake.ts"
+  },
+  "dependencies": {
+    "@fontsource/alegreya-sans": "^5.3.1",
+    "@fontsource/cinzel": "^5.3.1",
+    "n8ao": "^2.1.2",
+    "postprocessing": "^6.39.6",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "meshoptimizer": "^1.3.0",
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

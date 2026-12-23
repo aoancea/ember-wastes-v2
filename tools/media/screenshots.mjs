@@ -1,0 +1,18 @@
+// Takes the README screenshots: Q=ultra node tools/play.mjs tools/media/screenshots.mjs   (dev server running)
+export default async ({ p, E }) => {
+  const save = n => p.screenshot({ path: `docs/screenshots/${n}.jpg`, type: 'jpeg', quality: 90 }), wait = t => p.waitForTimeout(t);
+  const clean = () => E(() => { G.ui.anQ = []; G.ui.anT = 0; document.querySelector('#an').classList.remove('on'); });
+  // put the hero somewhere: x, z, camera yaw, pitch, zoom, hour, hero yaw
+  const at = async (...a) => { await E(([x, z, yaw, pitch, want, h, py]) => { const g = G; g.ui.closeAll(); g.setTarget(null); g.p.m.teleport(x, z); g.p.yaw = g.p.vyaw = py ?? yaw; g.cam.yaw = yaw; g.cam.pitch = pitch; g.cam.want = g.cam.dist = want; g.w.sky.hour = h; }, a); await wait(2200); await clean(); await wait(1000); await clean(); await wait(700); };
+  await p.click('[data-n]'); await wait(900); await p.click('[data-race=troll]'); await p.click('[data-cls=hunter]'); await p.fill('.name', 'Zanji'); await wait(1200); await save('character_creation');
+  await p.click('[data-race=orc]'); await p.click('[data-cls=warrior]'); await p.fill('.name', 'Urzag'); await p.click('[data-go]'); await wait(1500);
+  await E(() => { const P = G.p, n = G.npcs.chieftain_brakka; G.w.sky.hour = 9.5; P.m.teleport(n.x + 2, n.z + 2.4); P.yaw = P.vyaw = Math.atan2(-2, -2.4); G.cam.yaw = P.yaw - .5; G.cam.pitch = .2; G.cam.want = 6; }); await wait(2500); await clean(); await p.keyboard.press('f'); await wait(900); await clean(); await wait(600); await save('quest_dialogue'); await p.click('[data-a]'); await wait(300); await E(() => G.ui.closeAll());
+  await E(() => { const P = G.p, v = P.inv; for (let i = 0; i < 7; i++) P.gainXp(P.xpNeed); for (const a of P.c.abilities) P.known[a] = 2; for (const i of ['tunnelmaw_crusher', 'warlords_hauberk', 'ember_crested_helm']) { P.level = 9; v.add(i, 1, true); P.equip(i, v.slots.findIndex(s => s?.id === i)); } P.level = 8; for (const i of ['healing_draught', 'minor_healing_draught', 'ridgestalker_bow', 'venom_sac', 'cracked_gemstone', 'vulture_feather', 'boarhide_leggings', 'swiftstrider_boots', 'smuggler_tricorn', 'spiritbound_mace', 'pearl_offering']) v.add(i, i.includes('draught') ? 3 : 1, true); v.money(147); P.recalc(); P.hp = P.maxHp; G.ui.refresh(); });
+  await at(8, 108, Math.atan2(-20, -38), .16, 6.5, 9.5); await save('redtusk');
+  await at(-90, -155, Math.atan2(-50, -23), .14, 7, 16.2); await save('scorchspine');
+  const [bx, bz] = await E(() => { for (let x = 150; x < 260; x++) if (G.w.terrain.height(x, -125) < 1.1) return [x, -125]; }); await at(bx, bz, 2.2, .16, 7, 17.9); await save('coast_dusk');
+  await at(-184, 242, Math.atan2(8, 24), .2, 7.5, 22); await save('ashfang_night');
+  await at(40, 40, Math.atan2(55, -95), .12, 7, 10); await p.keyboard.press('b'); await p.keyboard.press('c'); await wait(700); await p.hover('#bag .sl:nth-child(4), #bag [data-k="3"]').catch(() => { }); await wait(400); await save('gear_and_bags'); await p.keyboard.press('Escape'); await wait(200);
+  await p.keyboard.press('m'); await wait(700); await clean(); await save('world_map'); await p.keyboard.press('Escape');
+  await E(() => { const P = G.p, b = window.b = G.enemies.find(e => e.type === 'grakk'); G.setMine(true); P.m.teleport(b.x + 1, b.z + 9); G.setTarget(b); b.engage(P); P.auto = true; G.cam.yaw = P.yaw = P.vyaw = Math.atan2(b.x - P.x, b.z - P.z) + .35; G.cam.pitch = .3; G.cam.want = G.cam.dist = 11; b.slam = 3.2; window.god = setInterval(() => { P.hp = Math.max(P.hp, P.maxHp * .7); }, 50); }); await p.waitForFunction(() => b.pend.length, null, { timeout: 9000 }); await clean(); await wait(1150); await save('grakk_boss');
+};

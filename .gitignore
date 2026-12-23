@@ -1,0 +1,8 @@
+node_modules/
+dist/
+shots/*.jpg
+shots/*.txt
+shots/*.png
+.cache/
+assets-src/
+vite.log
