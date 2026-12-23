@@ -11,7 +11,7 @@ quests, items, classes and combat rules are the same. The engine, art, effects a
 
 ![Ember Wastes 2 gameplay](docs/gameplay.gif)
 
-▶ **[Watch the full 3-minute gameplay video with sound](docs/gameplay.mp4)**
+▶ **[Watch the full 3-minute gameplay video with sound](https://github.com/aoancea/ember-wastes-v2/raw/main/docs/gameplay.mp4)**
 
 | | |
 |---|---|
